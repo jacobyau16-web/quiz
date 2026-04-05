@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chapter 4 Quiz</title>
+<style>
+body { font-family: Arial; max-width: 900px; margin: auto; }
+.question { margin-bottom: 20px; padding:10px; border-bottom:1px solid #ccc; }
+button { padding: 10px; margin-top: 20px; font-size:16px; }
+.correct { color: green; }
+.wrong { color: red; }
+</style>
+</head>
+<body>
+
+<h1>Chapter 4 Quiz (1–70)</h1>
+<form id="quizForm"></form>
+
+<button onclick="submitQuiz()" type="button">Submit</button>
+<h2 id="score"></h2>
+
+<script>
+const quizData = [
+{q:"1. Loss during peptide formation", options:["water molecule","amino group","carbon atom","carboxylic acid group"], answer:0},
+{q:"2. Most important factor in protein differences", options:["number","sequence","bond","orientation"], answer:1},
+{q:"3. Primary structure", options:["composition","sequence","side chain size","lowest energy"], answer:1},
+{q:"4. pH affects proteins by", options:["break all H bonds","alter primary","R-group charge change","terminus change"], answer:2},
+{q:"5. NOT occurring", options:["polar-polar bond","polar-backbone","polar-aromatic","polar-water"], answer:2},
+{q:"6. Denaturation solvents", options:["break all covalent","break backbone","break noncovalent","create new protein"], answer:2},
+{q:"7. True statement", options:["only peptide bonds","free rotation","nonpolar interior","backbone varies"], answer:2},
+{q:"8. After denaturant removed", options:["function","needs chaperone","estimate bonds","new function"], answer:1},
+{q:"9. Unfolded proteins", options:["degraded","bind targets","filaments","aggregates"], answer:3},
+{q:"10. FALSE about chaperones", options:["assist folding","isolate proteins","least stable structure","efficient process"], answer:2},
+{q:"11. Isolation chamber purpose", options:["degrade","increase concentration","transport","protect"], answer:3},
+{q:"12. Energy molecule", options:["FADH2","ATP","NADPH","NADH"], answer:1},
+{q:"13. Helix bonding atom", options:["1","2","3","4"], answer:3},
+{q:"14. Best model", options:["ribbon","space","backbone","wire"], answer:0},
+{q:"15. Secondary structure", options:["alpha/beta","unstable","polar interactions","dimers"], answer:0},
+{q:"16. Peptide bond", options:["A","B","C","D"], answer:2},
+{q:"17. Common structures due to", options:["sequence","side chains","hydrophobic","H bonds"], answer:3},
+{q:"18. NOT helix feature", options:["left-handed","3.6 turn","cylindrical","side chains out"], answer:0},
+{q:"19. NOT beta feature", options:["antiparallel","coiled","extended","parallel"], answer:1},
+{q:"20. Coiled-coils driven by", options:["hydrophilic","hydrophobic","vdW","ionic"], answer:1},
+{q:"21. Coiled-coil protein", options:["insulin","collagen","myoglobin","porin"], answer:1},
+{q:"22. Amyloid formation", options:["denature","extend strands","biofilm","stabilization"], answer:3},
+{q:"23. Protein domain", options:["functional cluster","binding pocket","complex","no function"], answer:0},
+{q:"24. NOT fibrous", options:["elastase","collagen","keratin","elastin"], answer:0},
+{q:"25. Filament protein", options:["tubulin","actin","keratin","collagen"], answer:0},
+{q:"26. Faster SDS-PAGE", options:["bind positive","break disulfide","keep folded","increase pH"], answer:2},
+{q:"27. Assembly requires", options:["noncovalent","few covalent","disulfide","ATP chaperone"], answer:0},
+{q:"28. Disulfide true", options:["methionine","cytosol","stabilize only","intracellular"], answer:2},
+{q:"29. Binding site", options:["surface","cavity","interior","surface+ligand"], answer:1},
+{q:"30. cAMP binding", options:["H bonds","electrostatic","vdW","hydrophobic"], answer:0},
+{q:"31. Chromatography", options:["affinity","ion","gel","SDS"], answer:0},
+{q:"32. Lysozyme", options:["isomerase","protease","nuclease","hydrolase"], answer:3},
+{q:"33. Curve region", options:["high affinity","lowest rate","max rate","lowest product"], answer:2},
+{q:"34. Lysozyme mechanism", options:["orient","alter shape","speed rate","irreversible"], answer:1},
+{q:"35. Mutation effect", options:["increase affinity","charge loss","shape change","product affinity"], answer:2},
+{q:"36. Coenzyme", options:["retinal","biotin","zinc","heme"], answer:2},
+{q:"37. Allostery", options:["pathway products","always negative","only enzymes","locks enzyme"], answer:0},
+{q:"38. Double Vmax", options:["less inhibitor","add ATP","more enzyme","more substrate"], answer:2},
+{q:"39. Inhibitor", options:["H","B","C","E"], answer:2},
+{q:"40. Cancer Ras", options:["no Ras","bind GDP","less GTP","slow hydrolysis"], answer:3},
+{q:"41. Motor movement", options:["Pi release","polarity","ADP binding","ATP hydrolysis"], answer:3},
+{q:"42. Least ATP effect", options:["translation","conformation","assembly","disassembly"], answer:0},
+{q:"43. Ubiquitin", options:["membrane","degradation","secretion","nuclear"], answer:1},
+{q:"44. Regulation", options:["feedback","oxidative","allosteric","substrate"], answer:2},
+{q:"45. Purity", options:["gel filtration","gel electrophoresis","western","ion"], answer:1},
+{q:"46. Complex state", options:["gel filtration","gel electrophoresis","western","ion"], answer:0},
+{q:"47. Expression levels", options:["gel filtration","gel electrophoresis","western","ion"], answer:2},
+{q:"48. Limited method", options:["x-ray","fingerprint","NMR","mass spec"], answer:2},
+{q:"49. Large-scale study", options:["proteomics","structural","systems","genomics"], answer:0},
+{q:"50. Bioinformatics", options:["partners","structure","rate","predict domains"], answer:3},
+
+// TRUE/FALSE
+{q:"59.", options:["True","False"], answer:1},
+{q:"60.", options:["True","False"], answer:0},
+{q:"61.", options:["True","False"], answer:1},
+{q:"62.", options:["True","False"], answer:0},
+{q:"63.", options:["True","False"], answer:1},
+{q:"64.", options:["True","False"], answer:0},
+{q:"65.", options:["True","False"], answer:0},
+{q:"66.", options:["True","False"], answer:1},
+{q:"67.", options:["True","False"], answer:0},
+{q:"68.", options:["True","False"], answer:1},
+{q:"69.", options:["True","False"], answer:1},
+{q:"70.", options:["True","False"], answer:0}
+];
+
+const form = document.getElementById("quizForm");
+
+quizData.forEach((item, i) => {
+let div = document.createElement("div");
+div.className = "question";
+
+let q = document.createElement("p");
+q.textContent = item.q;
+div.appendChild(q);
+
+item.options.forEach((opt, j) => {
+let label = document.createElement("label");
+let input = document.createElement("input");
+input.type = "radio";
+input.name = "q"+i;
+input.value = j;
+label.appendChild(input);
+label.append(" " + opt);
+div.appendChild(label);
+div.appendChild(document.createElement("br"));
+});
+
+form.appendChild(div);
+});
+
+function submitQuiz() {
+let score = 0;
+quizData.forEach((item, i) => {
+let selected = document.querySelector(`input[name="q${i}"]:checked`);
+if(selected && parseInt(selected.value) === item.answer){ score++; }
+});
+document.getElementById("score").textContent = "Score: " + score + " / " + quizData.length;
+}
+</script>
+
+</body>
+</html>
